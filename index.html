@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dewi Fashion & Beauty Store - POS</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- HALAMAN LOGIN & REGISTER -->
+  <div id="auth-wrapper" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-circle">DF</div>
+        <h2>DEWI FASHION<br>& BEAUTY STORE</h2>
+        <p>Sistem Informasi Point of Sale (POS) & Pengelolaan Retur</p>
+      </div>
+
+      <!-- Form Login -->
+      <form id="login-form" class="auth-form">
+        <h3>Login Sistem</h3>
+        <p class="sub-text">Silakan masuk menggunakan akun Anda</p>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="login-username" placeholder="Contoh: admin / kasir / pemilik" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Masukkan password (123456)" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">MASUK</button>
+        <p class="switch-auth">Belum punya akun? <a href="#" onclick="toggleAuth('register')">Daftar Pengguna</a></p>
+        <div class="demo-hint">
+          <small><b>Akun Demo (Pass: 123456):</b><br>Admin: <code>admin</code> | Kasir: <code>kasir</code> | Pemilik: <code>pemilik</code></small>
+        </div>
+      </form>
+
+      <!-- Form Register -->
+      <form id="register-form" class="auth-form hidden">
+        <h3>Daftar Pengguna</h3>
+        <p class="sub-text">Akun baru memerlukan validasi Admin</p>
+        <div class="form-group">
+          <label>Nama Lengkap</label>
+          <input type="text" id="reg-nama" placeholder="Nama lengkap" required />
+        </div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="reg-username" placeholder="Username unik" required />
+        </div>
+        <div class="form-group">
+          <label>Peran</label>
+          <select id="reg-role">
+            <option value="Kasir">Kasir</option>
+            <option value="Admin">Admin</option>
+            <option value="Pemilik">Pemilik</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Password (min. 6 karakter)</label>
+          <input type="password" id="reg-password" minlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">DAFTAR</button>
+        <p class="switch-auth">Sudah punya akun? <a href="#" onclick="toggleAuth('login')">Login</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="app-wrapper" class="app-wrapper hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar no-print">
+      <div class="sidebar-header">
+        <h3>DEWI FASHION</h3>
+        <span>Beauty & Store POS</span>
+      </div>
+      <nav id="sidebar-menu" class="sidebar-menu"></nav>
+      <div class="sidebar-footer">
+        <button onclick="openLogoutModal()" class="btn-logout">Keluar / Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="topbar no-print">
+        <div id="user-greeting">Selamat datang</div>
+        <div class="badge-role" id="user-role-badge">Role</div>
+      </header>
+
+      <!-- 1. DASHBOARD -->
+      <section id="page-dashboard" class="page-section">
+        <h2>Dashboard</h2>
+        <p class="breadcrumb">Dashboard / Ringkasan Toko</p>
+        <div class="welcome-banner" id="welcome-text"></div>
+        <div class="stats-grid" id="dashboard-stats"></div>
+      </section>
+
+      <!-- 2. DATA BARANG -->
+      <section id="page-barang" class="page-section hidden">
+        <h2>Data Barang (Fashion & Beauty)</h2>
+        <p class="breadcrumb">Dashboard / Data Barang</p>
+
+        <div id="form-barang-box" class="card mb-20">
+          <h4 id="barang-form-title">Tambah Produk Baru</h4>
+          <form id="barang-form" class="grid-form">
+            <input type="hidden" id="barang-edit-id" />
+            <input type="text" id="brg-kode" placeholder="Kode (cth: DFB-001)" required />
+            <input type="text" id="brg-nama" placeholder="Nama Produk (cth: Pashmina Silk)" required />
+            <select id="brg-kategori">
+              <option value="Fashion Wanita">Fashion Wanita</option>
+              <option value="Hijab & Aksesoris">Hijab & Aksesoris</option>
+              <option value="Skincare">Skincare</option>
+              <option value="Kosmetik & Beauty">Kosmetik & Beauty</option>
+            </select>
+            <input type="number" id="brg-harga" placeholder="Harga (Rp)" min="500" required />
+            <input type="number" id="brg-stok" placeholder="Stok" min="0" required />
+            <button type="submit" class="btn btn-primary" id="btn-save-barang">SIMPAN</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <input type="text" id="search-barang" class="search-input" placeholder="Cari kode, nama produk, atau kategori..." onkeyup="renderBarang()" />
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Kode</th>
+                  <th>Nama Produk</th>
+                  <th>Kategori</th>
+                  <th>Harga</th>
+                  <th>Stok</th>
+                  <th id="th-aksi-barang">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-barang"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. DATA PENGGUNA (ADMIN) -->
+      <section id="page-pengguna" class="page-section hidden">
+        <h2>Data Pengguna & Validasi Akun</h2>
+        <p class="breadcrumb">Dashboard / Data Pengguna</p>
+        <div class="card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama Lengkap</th>
+                  <th>Username</th>
+                  <th>Peran</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-pengguna"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. TRANSAKSI KASIR -->
+      <section id="page-transaksi" class="page-section hidden">
+        <h2>Transaksi Penjualan</h2>
+        <p class="breadcrumb">Dashboard / Transaksi Kasir</p>
+        <div class="pos-layout">
+          <div class="card">
+            <div class="pos-add-bar">
+              <select id="pos-select-barang"></select>
+              <input type="number" id="pos-qty" value="1" min="1" style="width: 80px;" />
+              <button type="button" onclick="addToCart()" class="btn btn-primary">+ Tambah</button>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Nama Produk</th>
+                    <th>Harga</th>
+                    <th>Qty</th>
+                    <th>Subtotal</th>
+                    <th>Hapus</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-cart"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card pos-summary">
+            <h4>Ringkasan Pembayaran</h4>
+            <div class="summary-row"><span>Total Item:</span> <b id="pos-total-item">0</b></div>
+            <div class="summary-row"><span>Total Belanja:</span> <h3 id="pos-total-harga" class="text-pink">Rp0</h3></div>
+            <div class="form-group">
+              <label>Uang Bayar (Rp)</label>
+              <input type="number" id="pos-bayar" placeholder="0" oninput="hitungKembalian()" />
+            </div>
+            <div class="summary-row"><span>Kembalian:</span> <h4 id="pos-kembalian" class="text-green">Rp0</h4></div>
+            <button onclick="prosesTransaksi()" class="btn btn-primary btn-block">BAYAR & CETAK STRUK</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. STRUK CETAK -->
+      <section id="page-struk" class="page-section hidden">
+        <div class="struk-container" id="struk-area">
+          <div class="struk-header">
+            <h3>DEWI FASHION & BEAUTY STORE</h3>
+            <p>Jl. Raya Slawi - Tegal | Telp: 0812-3456-7890</p>
+            <hr />
+          </div>
+          <div id="struk-detail"></div>
+          <hr />
+          <p class="struk-footer">Terima kasih telah berbelanja!<br>Barang yang dibeli dapat diretur sesuai syarat & ketentuan.</p>
+        </div>
+        <div class="text-center mt-20 no-print">
+          <button onclick="window.print()" class="btn btn-primary">Cetak Struk</button>
+          <button onclick="navigate('transaksi')" class="btn btn-secondary">Kembali ke Kasir</button>
+        </div>
+      </section>
+
+      <!-- 6. PENGAJUAN RETUR (KASIR) -->
+      <section id="page-pengajuan-retur" class="page-section hidden">
+        <h2>Pengajuan Retur Barang</h2>
+        <p class="breadcrumb">Dashboard / Pengajuan Retur</p>
+        <div class="card mb-20">
+          <div class="pos-add-bar">
+            <input type="text" id="retur-cari-trx" placeholder="Masukkan Nomor Transaksi (cth: TRX-1001)" />
+            <button onclick="cariTransaksiRetur()" class="btn btn-primary">Cari Transaksi</button>
+          </div>
+          <div id="retur-form-area" class="hidden mt-20">
+            <p id="retur-trx-info"></p>
+            <div class="form-group mt-10">
+              <label>Pilih Barang yang Diretur</label>
+              <select id="retur-select-item"></select>
+            </div>
+            <div class="form-group">
+              <label>Jumlah Retur</label>
+              <input type="number" id="retur-qty" min="1" value="1" />
+            </div>
+            <div class="form-group">
+              <label>Alasan Retur (Wajib)</label>
+              <select id="retur-alasan">
+                <option value="Ukuran tidak sesuai">Ukuran tidak sesuai</option>
+                <option value="Produk cacat / rusak">Produk cacat / rusak</option>
+                <option value="Salah warna / varian">Salah warna / varian</option>
+                <option value="Kemasan bocor / kadaluarsa">Kemasan bocor / kadaluarsa</option>
+              </select>
+            </div>
+            <button onclick="submitRetur()" class="btn btn-primary">AJUKAN RETUR</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. DATA RETUR (ADMIN) -->
+      <section id="page-data-retur" class="page-section hidden">
+        <h2>Data Pengajuan Retur</h2>
+        <p class="breadcrumb">Dashboard / Data Retur</p>
+        <div class="card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>No. Retur</th>
+                  <th>Tanggal</th>
+                  <th>No. Transaksi</th>
+                  <th>Produk</th>
+                  <th>Qty</th>
+                  <th>Alasan</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-retur"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. DATA PENJUALAN (ADMIN) -->
+      <section id="page-penjualan" class="page-section hidden">
+        <h2>Data Penjualan</h2>
+        <p class="breadcrumb">Dashboard / Data Penjualan</p>
+        <div class="card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>No. Transaksi</th>
+                  <th>Tanggal</th>
+                  <th>Kasir</th>
+                  <th>Total</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-penjualan"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. LAPORAN (PEMILIK) -->
+      <section id="page-laporan" class="page-section hidden">
+        <h2>Laporan Penjualan, Stok & Retur</h2>
+        <p class="breadcrumb">Dashboard / Laporan Pemilik</p>
+        <div class="card mb-20">
+          <div class="pos-add-bar">
+            <button onclick="exportCSV()" class="btn btn-primary">Ekspor Laporan CSV</button>
+            <button onclick="window.print()" class="btn btn-secondary">Cetak Laporan</button>
+          </div>
+          <h4 class="mt-20">Rekap Penjualan</h4>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>No. Transaksi</th>
+                  <th>Tanggal</th>
+                  <th>Kasir</th>
+                  <th>Total Belanja</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-laporan-jual"></tbody>
+            </table>
+          </div>
+
+          <h4 class="mt-20">Laporan Stok Produk</h4>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Produk</th>
+                  <th>Kategori</th>
+                  <th>Harga</th>
+                  <th>Sisa Stok</th>
+                  <th>Status Stok</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-laporan-stok"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL KONFIRMASI LOGOUT -->
+  <div id="logout-modal" class="modal-overlay hidden no-print">
+    <div class="modal-box">
+      <div class="modal-icon">?</div>
+      <h3>Konfirmasi Logout</h3>
+      <p>Apakah Anda yakin ingin keluar dari sistem Dewi Fashion & Beauty Store?</p>
+      <div class="modal-actions">
+        <button onclick="closeLogoutModal()" class="btn btn-secondary">BATAL</button>
+        <button onclick="confirmLogout()" class="btn btn-primary">YA, LOGOUT</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
